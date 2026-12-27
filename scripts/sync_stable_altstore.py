@@ -11,6 +11,7 @@ from altstore_source import ICON_PATH, read_info
 UPSTREAM = 'Xanerix/guoapp'
 SOURCE_PATH = Path('alt.json')
 SOURCE_GENERATOR = Path(__file__).with_name('altstore_source.py')
+APP_DESCRIPTION = 'A video player with source modules, downloads, on-screen comments, and multiple user profiles.'
 
 
 def latest_stable_ipa():
@@ -62,13 +63,14 @@ def main():
             '--proto-redir', '=https', '--output', str(ipa), url,
         ], check=True)
 
-        notes = temp / 'notes.md'
-        notes.write_text(release.get('body') or '', encoding='utf-8')
+        notes = (release.get('body') or '').strip()
+        if not notes or not notes.isascii():
+            notes = f"See the official release notes at {release['html_url']}"
         generated = temp / SOURCE_PATH.name
         subprocess.run([
             sys.executable, str(SOURCE_GENERATOR), '--channel', 'stable',
             '--ipa', str(ipa), '--tag', release['tag_name'], '--repository', UPSTREAM,
-            '--notes-file', str(notes), '--output', str(generated),
+            f'--description={notes}', '--output', str(generated),
         ], check=True)
         source = json.loads(generated.read_text(encoding='utf-8'))
         app, = source['apps']
@@ -79,11 +81,15 @@ def main():
             raise ValueError('下载的 IPA 与官方 Release 的大小或 SHA-256 不符。')
 
         app['appPermissions']['privacy'] = {
-            key: value for key, value in read_info(ipa).items()
+            key: value if value.isascii() else 'See the permission prompt in GuoApp for details.'
+            for key, value in read_info(ipa).items()
             if key.endswith('UsageDescription') and isinstance(value, str)
         }
 
-    source['name'] = '小果影视 正式版'
+    source['name'] = 'GuoApp Stable'
+    app['name'] = 'GuoApp'
+    source['subtitle'] = app['subtitle'] = 'Stable releases'
+    source['description'] = app['localizedDescription'] = APP_DESCRIPTION
     source['identifier'] = f"com.github.{repository.split('/')[0].lower()}.guoapp.stable"
     source['sourceURL'] = f'{raw_base}/{SOURCE_PATH.name}'
     source['iconURL'] = app['iconURL'] = f'{raw_base}/{ICON_PATH}'
