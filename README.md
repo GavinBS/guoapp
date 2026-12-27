@@ -93,7 +93,7 @@ Flutter 多端独立影视应用，手机、平板、电脑和电视分别适配
 
 AltStore / SideStore 在「Sources」里添加以下地址后，应用内会直接提示新版本：
 
-- 本 fork 的正式版源：`https://raw.githubusercontent.com/GavinBS/guoapp/main/alt.json`
+- 正式版：`https://github.com/Xanerix/guoapp/releases/latest/download/altstore.json`
 - 每夜测试版：`https://github.com/Xanerix/guoapp/releases/download/app-pre-release/altstore.json`
 
 源里提供的是未签名 IPA，由 AltStore / SideStore 用你自己的签名安装。只有在同一个工具里安装的版本才能直接覆盖升级；换用其他工具或签名会提示签名不匹配，需要先卸载再安装。每夜测试版的构建号高于同版本正式版，从每夜版切回正式版前也需要先卸载。

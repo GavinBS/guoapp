@@ -26,7 +26,7 @@ def latest_stable_ipa():
         ]
         if assets:
             return release, max(assets, key=lambda asset: (asset['updated_at'], asset['id']))
-    raise RuntimeError('最近的正式版 Release 中没有找到官方 iOS IPA。')
+    raise RuntimeError('No recent official stable release contains an iOS IPA.')
 
 
 def main():
@@ -35,13 +35,13 @@ def main():
     release, asset = latest_stable_ipa()
     url = asset['browser_download_url']
     if not url.startswith(f'https://github.com/{UPSTREAM}/releases/download/'):
-        raise ValueError(f'IPA 不是来自官方 Release：{url}')
+        raise ValueError(f'The IPA URL is outside the official releases: {url}')
 
     current = {}
     if SOURCE_PATH.exists():
         current = json.loads(SOURCE_PATH.read_text(encoding='utf-8'))['apps'][0]['versions'][0]
     if current.get('date', '') > release['published_at']:
-        print('上游暂时没有更新的正式版 IPA，保留当前源。')
+        print('The currently listed IPA is newer than the available upstream IPA.')
         return
 
     expected_digest = asset.get('digest')
@@ -51,7 +51,7 @@ def main():
         and url == current.get('downloadURL')
         and os.environ.get('GITHUB_EVENT_NAME') != 'workflow_dispatch'
     ):
-        print(f"正式版源已包含 {asset['name']}。")
+        print(f"The stable source already lists {asset['name']}.")
         return
 
     with TemporaryDirectory() as directory:
@@ -67,18 +67,22 @@ def main():
         if not notes or not notes.isascii():
             notes = f"See the official release notes at {release['html_url']}"
         generated = temp / SOURCE_PATH.name
-        subprocess.run([
+        result = subprocess.run([
             sys.executable, str(SOURCE_GENERATOR), '--channel', 'stable',
             '--ipa', str(ipa), '--tag', release['tag_name'], '--repository', UPSTREAM,
             f'--description={notes}', '--output', str(generated),
-        ], check=True)
+        ], capture_output=True, text=True)
+        if result.returncode:
+            detail = result.stderr.strip()
+            message = 'The upstream AltStore source generator could not read the official IPA.'
+            raise RuntimeError(f'{message}\n{detail}' if detail and detail.isascii() else message)
         source = json.loads(generated.read_text(encoding='utf-8'))
         app, = source['apps']
         version, = app['versions']
         if version['size'] != asset['size'] or (
             expected_digest and expected_digest != f"sha256:{version['sha256']}"
         ):
-            raise ValueError('下载的 IPA 与官方 Release 的大小或 SHA-256 不符。')
+            raise ValueError('The downloaded IPA does not match the official size or SHA-256.')
 
         app['appPermissions']['privacy'] = {
             key: value if value.isascii() else 'See the permission prompt in GuoApp for details.'
@@ -96,7 +100,7 @@ def main():
     app['versionDate'] = version['date'] = release['published_at']
     app['downloadURL'] = version['downloadURL'] = url
     SOURCE_PATH.write_text(json.dumps(source, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
-    print(f"已核对并生成正式版源：{version['version']}（构建 {version['buildVersion']}）。")
+    print(f"Verified the GuoApp stable source for version {version['version']} (build {version['buildVersion']}).")
 
 
 if __name__ == '__main__':
