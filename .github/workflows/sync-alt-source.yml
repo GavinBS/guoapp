@@ -1,0 +1,43 @@
+name: Sync guoapp stable AltStore source
+
+on:
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-alt-source
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    if: github.ref_name == github.event.repository.default_branch
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Check the official stable iOS release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B scripts/sync_stable_altstore.py
+
+      - name: Publish the source
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+
+          git add alt.json
+          if ! git diff --cached --quiet -- alt.json; then
+            git commit -m 'Update the guoapp stable AltStore source'
+          elif (( $(date +%s) - $(git log -1 --format=%ct) >= 45 * 24 * 60 * 60 )); then
+            # GitHub disables schedules after 60 days of inactivity in public repos.
+            git commit --allow-empty -m 'Keep the release sync schedule active'
+          else
+            exit 0
+          fi
+
+          git push origin "HEAD:${GITHUB_REF_NAME}"
