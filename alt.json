@@ -21,10 +21,10 @@
       "tintColor": "#FF664F",
       "category": "entertainment",
       "beta": false,
-      "version": "2.0.6",
-      "versionDate": "2026-12-02T03:56:28Z",
-      "downloadURL": "https://github.com/Xanerix/guoapp/releases/download/app-v2.0.6-118/guoapp-2.0.6%2B118-ios-unsigned.ipa",
-      "size": 49682434,
+      "version": "2.0.7",
+      "versionDate": "2027-01-02T03:56:50Z",
+      "downloadURL": "https://github.com/Xanerix/guoapp/releases/download/app-v2.0.7-119/guoapp-2.0.7%2B119-ios-unsigned.ipa",
+      "size": 56375478,
       "screenshots": [],
       "appPermissions": {
         "entitlements": [],
@@ -32,17 +32,17 @@
       },
       "versions": [
         {
-          "version": "2.0.6",
-          "buildVersion": "118",
-          "date": "2026-12-02T03:56:28Z",
-          "downloadURL": "https://github.com/Xanerix/guoapp/releases/download/app-v2.0.6-118/guoapp-2.0.6%2B118-ios-unsigned.ipa",
-          "size": 49682434,
-          "sha256": "01847b326afe3a51fc07436e7db231076c40de4f85cc594081e752a7e9ddf08b",
+          "version": "2.0.7",
+          "buildVersion": "119",
+          "date": "2027-01-02T03:56:50Z",
+          "downloadURL": "https://github.com/Xanerix/guoapp/releases/download/app-v2.0.7-119/guoapp-2.0.7%2B119-ios-unsigned.ipa",
+          "size": 56375478,
+          "sha256": "dbadb6d9c4716857239f92f04f059c0dc378cf08785e559bbdb77c976f457d86",
           "minOSVersion": "15.5",
-          "localizedDescription": "See the official release notes at https://github.com/Xanerix/guoapp/releases/tag/app-v2.0.6-118"
+          "localizedDescription": "See the official release notes at https://github.com/Xanerix/guoapp/releases/tag/app-v2.0.7-119"
         }
       ],
-      "versionDescription": "See the official release notes at https://github.com/Xanerix/guoapp/releases/tag/app-v2.0.6-118"
+      "versionDescription": "See the official release notes at https://github.com/Xanerix/guoapp/releases/tag/app-v2.0.7-119"
     }
   ],
   "news": []
